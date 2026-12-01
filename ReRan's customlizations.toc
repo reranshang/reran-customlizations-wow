@@ -2,7 +2,7 @@
 ## Title: ReRan's Customlizations
 ## Notes: ReRan's World of Warcraft customizations.
 ## Author: ReRan
-## Version: 0.11.0
+## Version: 0.12.0
 ## SavedVariables: ReRansCustomlizationsAccountDB
 ## SavedVariablesPerCharacter: ReRansCustomlizationsDB
 ## OptionalDeps: Blizzard_CooldownViewer, SharedMedia
@@ -20,4 +20,5 @@ Modules/CooldownViewerSounds.lua
 Modules/PartyInterruptMonitor.lua
 Modules/AutoInvite.lua
 Modules/CDMColors.lua
+Modules/BigWigsExtraAlerts.lua
 Config.lua

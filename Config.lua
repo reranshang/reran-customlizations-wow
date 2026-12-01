@@ -73,6 +73,7 @@ local function InitializeDatabase()
     ns.PartyInterruptMonitor.InitializeSettings(ReRansCustomlizationsAccountDB)
     ns.AutoInvite.InitializeSettings(ReRansCustomlizationsAccountDB)
     ns.CDMColors.InitializeSettings(ReRansCustomlizationsAccountDB)
+    ns.BigWigsExtraAlerts.InitializeSettings(ReRansCustomlizationsDB)
     -- 清理已移除的 CDM 图标颜色设置
     ReRansCustomlizationsAccountDB.cooldownViewerIconColors = nil
     ReRansCustomlizationsDB.cooldownViewerIconColors = nil
@@ -1949,6 +1950,7 @@ local function CreateConfigFrame()
         CreatePartyInterruptMonitorPage(content),
         CreateAutoInvitePage(content),
         CreateCDMColorsPage(content),
+        ns.BigWigsExtraAlerts.CreatePage(content),
     }
     local categoryButtons = {}
     local selectedCategoryIndex = ns.IsForever and 2 or 1
@@ -1996,6 +1998,7 @@ local function CreateConfigFrame()
         "7.队友打断监视",
         "8.自动邀请",
         "9.CDM颜色管理",
+        "10.Bigwigs额外技能提示",
     }
 
     for index, categoryName in ipairs(categoryNames) do
@@ -2098,6 +2101,7 @@ bootFrame:SetScript("OnEvent", function(self, event, ...)
         ns.PartyInterruptMonitor.Initialize()
         ns.AutoInvite.Initialize()
         ns.CDMColors.Initialize()
+        ns.BigWigsExtraAlerts.Initialize()
     elseif event == "DISPLAY_SIZE_CHANGED" or event == "UI_SCALE_CHANGED" then
         if not ns.IsForever then
             ns.Autoburn.OnDisplayChanged()
