@@ -86,6 +86,7 @@ local markerAssignmentStateRetryScheduled = false
 local markerAssignmentLatestStatusSequences = {}
 local markerAssignmentLastPlanSequence = {}
 local markerAssignmentMacroRefreshGeneration = 0
+local markerAssignmentMacroUpdateGeneration = 0
 local markerAssignmentMacroRetryScheduled = false
 local markerAssignmentPendingMacroUpdate = false
 local RefreshMarkerAssignmentUI
@@ -611,7 +612,8 @@ local function BuildMarkerAssignmentMacroBody(marker)
         lines[#lines + 1] = "/stopmacro [group:raid]"
     end
     if marker then
-        lines[#lines + 1] = "/tm [@focus] ~" .. marker
+        local markerPrefix = markerAssignmentSettings.overwriteExistingMarks and "" or "~"
+        lines[#lines + 1] = "/rt [@focus] " .. markerPrefix .. marker
     end
     lines[#lines + 1] = "/stopmacro [nogroup]"
 
@@ -653,7 +655,9 @@ local function FindMarkerAssignmentMacros()
     return macroIndexes, accountMacroCount, maximumAccountMacros
 end
 
-local function ApplyMarkerAssignmentMacro(marker)
+local function ApplyMarkerAssignmentMacro(marker, confirmUpdate)
+    markerAssignmentMacroUpdateGeneration = markerAssignmentMacroUpdateGeneration + 1
+    local generation = markerAssignmentMacroUpdateGeneration
     if InCombatLockdown and InCombatLockdown() then
         markerAssignmentPendingMacroUpdate = true
         return false
@@ -669,6 +673,7 @@ local function ApplyMarkerAssignmentMacro(marker)
     local succeeded, result = pcall(function()
         local macroIndexes, accountMacroCount, maximumAccountMacros = FindMarkerAssignmentMacros()
         if #macroIndexes > 0 then
+            local updatePending = false
             for _, macroIndex in ipairs(macroIndexes) do
                 local _, _, existingBody = GetMacroInfo(macroIndex)
                 if NormalizeMarkerAssignmentMacroBody(existingBody)
@@ -678,9 +683,12 @@ local function ApplyMarkerAssignmentMacro(marker)
                     local _, _, updatedBody = GetMacroInfo(macroIndex)
                     if NormalizeMarkerAssignmentMacroBody(updatedBody)
                         ~= NormalizeMarkerAssignmentMacroBody(body) then
-                        return "macro_update_failed"
+                        updatePending = true
                     end
                 end
+            end
+            if updatePending then
+                return confirmUpdate and "macro_update_failed" or "macro_update_pending"
             end
             return true
         end
@@ -697,7 +705,7 @@ local function ApplyMarkerAssignmentMacro(marker)
         local _, _, createdBody = GetMacroInfo(createdIndex)
         if NormalizeMarkerAssignmentMacroBody(createdBody)
             ~= NormalizeMarkerAssignmentMacroBody(body) then
-            return "macro_create_failed"
+            return confirmUpdate and "macro_create_failed" or "macro_update_pending"
         end
         return true
     end)
@@ -711,6 +719,20 @@ local function ApplyMarkerAssignmentMacro(marker)
     if result == "macro_slots_full" then
         markerAssignmentPendingMacroUpdate = true
         markerAssignmentMacroError = "账号通用宏栏已满，无法创建 RRC-TM。"
+        return false
+    end
+    if result == "macro_update_pending" then
+        -- 宏正文可能尚未同步，延迟确认后再报告失败。
+        markerAssignmentPendingMacroUpdate = true
+        markerAssignmentMacroError = nil
+        C_Timer.After(0.1, function()
+            if generation ~= markerAssignmentMacroUpdateGeneration
+                or not markerAssignmentSettings.enabled then
+                return
+            end
+            ApplyMarkerAssignmentMacro(markerAssignmentSettings.assignedMarker, true)
+            RefreshMarkerAssignmentUI()
+        end)
         return false
     end
     if result ~= true then
@@ -1303,6 +1325,20 @@ local function SetMarkerAssignmentAllowInRaid(enabled)
     RefreshMarkerAssignmentUI()
 end
 
+local function SetMarkerAssignmentOverwriteExistingMarks(enabled)
+    enabled = not not enabled
+    if markerAssignmentSettings.overwriteExistingMarks == enabled then
+        RefreshMarkerAssignmentUI()
+        return
+    end
+
+    markerAssignmentSettings.overwriteExistingMarks = enabled
+    if markerAssignmentSettings.enabled then
+        ApplyMarkerAssignmentMacro(markerAssignmentSettings.assignedMarker)
+    end
+    RefreshMarkerAssignmentUI()
+end
+
 local function ToggleMarkerAssignmentDisabled(marker)
     if not NormalizeMarkerAssignmentID(marker) then
         return
@@ -1345,6 +1381,8 @@ RefreshMarkerAssignmentUI = function()
         markerAssignmentControls.enabledCheckButton:SetChecked(markerAssignmentSettings.enabled)
         markerAssignmentControls.allowInRaidCheckButton:SetChecked(
             markerAssignmentSettings.allowInRaid)
+        markerAssignmentControls.overwriteExistingMarksCheckButton:SetChecked(
+            markerAssignmentSettings.overwriteExistingMarks)
         local channelText = GetMarkerAssignmentChatChannelLabel()
         if markerAssignmentControls.chatChannelDropdown.OverrideText then
             markerAssignmentControls.chatChannelDropdown:OverrideText(channelText)
@@ -1544,6 +1582,9 @@ local function InitializeMarkerAssignmentSettings(db)
     if type(markerSettings.allowInRaid) ~= "boolean" then
         markerSettings.allowInRaid = false
     end
+    if type(markerSettings.overwriteExistingMarks) ~= "boolean" then
+        markerSettings.overwriteExistingMarks = false
+    end
     markerAssignmentSettings = markerSettings
 end
 
@@ -1564,6 +1605,7 @@ ns.MarkerAssignment = {
     SetEnabled = SetMarkerAssignmentEnabled,
     SetChatChannelMode = SetMarkerAssignmentChatChannelMode,
     SetAllowInRaid = SetMarkerAssignmentAllowInRaid,
+    SetOverwriteExistingMarks = SetMarkerAssignmentOverwriteExistingMarks,
     ToggleDisabled = ToggleMarkerAssignmentDisabled,
     RefreshUI = RefreshMarkerAssignmentUI,
     Initialize = InitializeMarkerAssignment,

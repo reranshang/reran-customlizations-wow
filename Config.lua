@@ -1267,7 +1267,7 @@ local function CreateMarkerAssignmentPage(content)
 
     local markerAllowInRaidCheckButton = CreateFrame("CheckButton", nil, thirdPage,
         "UICheckButtonTemplate")
-    markerAllowInRaidCheckButton:SetPoint("TOPLEFT", 0, -236)
+    markerAllowInRaidCheckButton:SetPoint("TOPLEFT", 0, -270)
     markerAllowInRaidCheckButton:SetChecked(markerSettings.allowInRaid)
     markerAllowInRaidCheckButton:SetScript("OnClick", function(self)
         MarkerAssignment.SetAllowInRaid(self:GetChecked())
@@ -1277,16 +1277,28 @@ local function CreateMarkerAssignmentPage(content)
     markerAllowInRaidLabel:SetPoint("LEFT", markerAllowInRaidCheckButton, "RIGHT", 2, 0)
     markerAllowInRaidLabel:SetText("在团队中也执行标记和喊话")
 
+    local markerOverwriteExistingMarksCheckButton = CreateFrame("CheckButton", nil, thirdPage,
+        "UICheckButtonTemplate")
+    markerOverwriteExistingMarksCheckButton:SetPoint("TOPLEFT", 0, -236)
+    markerOverwriteExistingMarksCheckButton:SetChecked(markerSettings.overwriteExistingMarks)
+    markerOverwriteExistingMarksCheckButton:SetScript("OnClick", function(self)
+        MarkerAssignment.SetOverwriteExistingMarks(self:GetChecked())
+    end)
+
+    local markerOverwriteExistingMarksLabel = thirdPage:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    markerOverwriteExistingMarksLabel:SetPoint("LEFT", markerOverwriteExistingMarksCheckButton, "RIGHT", 2, 0)
+    markerOverwriteExistingMarksLabel:SetText("允许宏覆盖目标单位已有的标记")
+
     local markerStatusText = thirdPage:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    markerStatusText:SetPoint("TOPLEFT", 4, -274)
-    markerStatusText:SetPoint("TOPRIGHT", -4, -274)
+    markerStatusText:SetPoint("TOPLEFT", 4, -308)
+    markerStatusText:SetPoint("TOPRIGHT", -4, -308)
     markerStatusText:SetJustifyH("LEFT")
     markerStatusText:SetJustifyV("TOP")
 
     local markerMacroHelp = ns.CreateConfigHint(thirdPage,
         "RRC 会在战斗外创建或更新账号通用宏 RRC-TM；关闭功能后保留宏的最后内容。")
-    markerMacroHelp:SetPoint("TOPLEFT", 4, -312)
-    markerMacroHelp:SetPoint("TOPRIGHT", -4, -312)
+    markerMacroHelp:SetPoint("TOPLEFT", 4, -346)
+    markerMacroHelp:SetPoint("TOPRIGHT", -4, -346)
     markerMacroHelp:SetJustifyH("LEFT")
 
     MarkerAssignment.SetControls({
@@ -1294,6 +1306,7 @@ local function CreateMarkerAssignmentPage(content)
         markerButtons = markerButtons,
         chatChannelDropdown = markerChannelDropdown,
         allowInRaidCheckButton = markerAllowInRaidCheckButton,
+        overwriteExistingMarksCheckButton = markerOverwriteExistingMarksCheckButton,
     }, markerCurrentText, markerStatusText)
 
     return {
@@ -1941,12 +1954,83 @@ local function CreateConfigFrame()
         CreateCDMColorsPage(content),
         ns.BigWigsExtraAlerts.CreatePage(content),
     }
+    local managementPageIndex = #pages + 1
+    pages[managementPageIndex] = ns.ConfigManagement.CreatePage(content)
     local categoryButtons = {}
     local selectedCategoryIndex = ns.IsForever and 2 or 1
+
+    local categoryScroll = CreateFrame("ScrollFrame", nil, sidebar)
+    categoryScroll:SetPoint("TOPLEFT", 8, -8)
+    categoryScroll:SetPoint("BOTTOMRIGHT", -24, 54)
+    categoryScroll:EnableMouseWheel(true)
+    local categoryList = CreateFrame("Frame", nil, categoryScroll)
+    categoryScroll:SetScrollChild(categoryList)
+
+    local categoryScrollBar = CreateFrame("Slider", nil, sidebar)
+    categoryScrollBar:SetPoint("TOPRIGHT", -6, -8)
+    categoryScrollBar:SetPoint("BOTTOMRIGHT", -6, 54)
+    categoryScrollBar:SetWidth(12)
+    categoryScrollBar:SetOrientation("VERTICAL")
+    categoryScrollBar:SetMinMaxValues(0, 1)
+    categoryScrollBar:SetValueStep(1)
+    categoryScrollBar:SetObeyStepOnDrag(true)
+    categoryScrollBar:EnableMouseWheel(true)
+    local scrollTrack = CreateSolidTexture(categoryScrollBar, "BACKGROUND", 0.16, 0.16, 0.16, 1)
+    scrollTrack:SetAllPoints()
+    local scrollThumb = CreateSolidTexture(categoryScrollBar, "ARTWORK", 0.48, 0.48, 0.48, 1)
+    scrollThumb:SetSize(12, 12)
+    categoryScrollBar:SetThumbTexture(scrollThumb)
+    local syncingCategoryScroll = false
+
+    local function UpdateCategoryScrollBar()
+        if syncingCategoryScroll then return end
+        local maximum = math.max(0, categoryList:GetHeight() - categoryScroll:GetHeight())
+        syncingCategoryScroll = true
+        categoryScrollBar:SetMinMaxValues(0, math.max(1, maximum))
+        categoryScrollBar:SetEnabled(maximum > 0)
+        categoryScrollBar:SetValue(categoryScroll:GetVerticalScroll())
+        local shade = maximum > 0 and 0.48 or 0.28
+        scrollThumb:SetColorTexture(shade, shade, shade, 1)
+        syncingCategoryScroll = false
+    end
+    local function ClampCategoryScroll(offset)
+        categoryScroll:SetVerticalScroll(math.max(0, math.min(offset,
+            math.max(0, categoryList:GetHeight() - categoryScroll:GetHeight()))))
+        UpdateCategoryScrollBar()
+    end
+    local function ScrollCategories(_, delta)
+        ClampCategoryScroll(categoryScroll:GetVerticalScroll() - delta * 42)
+    end
+    categoryScrollBar:SetScript("OnValueChanged", function(_, value)
+        if not syncingCategoryScroll then ClampCategoryScroll(value) end
+    end)
+    categoryScrollBar:SetScript("OnEnter", function(self)
+        if self:IsEnabled() then scrollThumb:SetColorTexture(0.6, 0.6, 0.6, 1) end
+    end)
+    categoryScrollBar:SetScript("OnLeave", UpdateCategoryScrollBar)
+    categoryScrollBar:SetScript("OnMouseWheel", ScrollCategories)
+    categoryScroll:SetScript("OnMouseWheel", ScrollCategories)
+    categoryScroll:SetScript("OnVerticalScroll", UpdateCategoryScrollBar)
+    categoryScroll:SetScript("OnSizeChanged", function(self, width)
+        categoryList:SetWidth(math.max(1, width))
+        ClampCategoryScroll(self:GetVerticalScroll())
+    end)
+    categoryList:SetScript("OnSizeChanged", function()
+        ClampCategoryScroll(categoryScroll:GetVerticalScroll())
+    end)
 
     local function SelectCategory(selectedIndex)
         if pages[selectedIndex].disabled then return end
         selectedCategoryIndex = selectedIndex
+        if selectedIndex < managementPageIndex then
+            local top = (selectedIndex - 1) * 42
+            local offset = categoryScroll:GetVerticalScroll()
+            if top < offset then
+                ClampCategoryScroll(top)
+            elseif top + 38 > offset + categoryScroll:GetHeight() then
+                ClampCategoryScroll(top + 38 - categoryScroll:GetHeight())
+            end
+        end
         for index, pageHandler in ipairs(pages) do
             if index ~= selectedIndex and pageHandler.CloseEditors then
                 pageHandler.CloseEditors()
@@ -1990,15 +2074,21 @@ local function CreateConfigFrame()
         "10. BigWigs 额外技能提示",
     }
 
+    table.insert(categoryNames, "配置管理")
+    categoryList:SetHeight((#categoryNames - 1) * 42 - 4)
+
     for index, categoryName in ipairs(categoryNames) do
         local categoryIndex = index
-        local button = CreateFrame("Button", nil, sidebar)
+        local isManagement = index == managementPageIndex
+        local button = CreateFrame("Button", nil, isManagement and sidebar or categoryList)
         button:SetHeight(38)
-        button:SetPoint("LEFT", 8, 0)
-        button:SetPoint("RIGHT", -8, 0)
+        button:SetPoint("LEFT", isManagement and 8 or 0, 0)
+        button:SetPoint("RIGHT", isManagement and -8 or 0, 0)
 
-        if index == 1 then
-            button:SetPoint("TOP", 0, -8)
+        if isManagement then
+            button:SetPoint("BOTTOM", 0, 8)
+        elseif index == 1 then
+            button:SetPoint("TOP", 0, 0)
         else
             button:SetPoint("TOP", categoryButtons[index - 1], "BOTTOM", 0, -4)
         end
