@@ -35,6 +35,34 @@ function ns.AddBorder(frame, size, red, green, blue, alpha)
     right:SetWidth(size)
 end
 
+function ns.CreateConfigHint(parent, text)
+    local hint = parent:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    hint:SetTextColor(0.75, 0.75, 0.75)
+    hint:SetJustifyH("LEFT")
+    hint:SetWordWrap(true)
+    hint:SetText(text)
+    return hint
+end
+
+function ns.CreateConfigPageHeader(page, titleText, characterSpecific)
+    local header = CreateFrame("Frame", nil, page)
+    header:SetPoint("TOPLEFT", 4, -4)
+    header:SetPoint("TOPRIGHT", -4, -4)
+    header:SetHeight(22)
+
+    local scope = ns.CreateConfigHint(header,
+        characterSpecific and "本项为角色独立配置" or "本项为角色通用配置")
+    scope:SetPoint("RIGHT")
+    scope:SetWordWrap(false)
+
+    local title = header:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+    title:SetPoint("LEFT")
+    title:SetPoint("RIGHT", scope, "LEFT", -12, 0)
+    title:SetJustifyH("LEFT")
+    title:SetWordWrap(false)
+    title:SetText(titleText)
+end
+
 function ns.ClearTable(tableToClear)
     for key in pairs(tableToClear) do
         tableToClear[key] = nil

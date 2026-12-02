@@ -353,9 +353,7 @@ local function CreateAutoburnPage(content)
     local firstPage = CreateFrame("Frame", nil, content)
     firstPage:SetAllPoints()
 
-    local firstPageTitle = firstPage:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-    firstPageTitle:SetPoint("TOPLEFT", 4, -4)
-    firstPageTitle:SetText("DK沸点监测")
+    ns.CreateConfigPageHeader(firstPage, "DK 沸点监测", true)
 
     local autoburnLeftPanel = CreateFrame("Frame", nil, firstPage)
     autoburnLeftPanel:SetPoint("TOPLEFT", 0, -30)
@@ -375,8 +373,8 @@ local function CreateAutoburnPage(content)
     end)
 
     local enabledLabel = autoburnLeftPanel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    enabledLabel:SetPoint("LEFT", enabledCheckButton, "RIGHT", 4, 1)
-    enabledLabel:SetText("开启")
+    enabledLabel:SetPoint("LEFT", enabledCheckButton, "RIGHT", 2, 0)
+    enabledLabel:SetText("启用")
 
     local timeLabel = autoburnLeftPanel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     timeLabel:SetPoint("TOPLEFT", 4, -42)
@@ -522,11 +520,11 @@ local function CreateAutoburnPage(content)
     local showFullBarLabel = autoburnRightPanel:CreateFontString(nil,
         "OVERLAY", "GameFontHighlight")
     showFullBarLabel:SetPoint("LEFT", showFullBarCheckButton, "RIGHT", 4, 1)
-    showFullBarLabel:SetText("开启满条显示")
+    showFullBarLabel:SetText("启用满条显示")
     showFullBarCheckButton:SetHitRectInsets(0, -showFullBarLabel:GetStringWidth() - 4, 0, 0)
     showFullBarCheckButton:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("开启满条显示")
+        GameTooltip:SetText("启用满条显示")
         GameTooltip:AddLine("未自动触发但血沸高亮时显示满条", 0.75, 0.75, 0.75, true)
         GameTooltip:Show()
     end)
@@ -542,10 +540,9 @@ local function CreateAutoburnPage(content)
         Autoburn.TogglePositionLock()
     end)
 
-    local coordinateHint = autoburnLeftPanel:CreateFontString(nil,
-        "OVERLAY", "GameFontDisableSmall")
+    local coordinateHint = ns.CreateConfigHint(autoburnLeftPanel, "右键可输入")
     coordinateHint:SetPoint("TOPLEFT", unlockButton, "BOTTOMLEFT", 0, -4)
-    coordinateHint:SetText("右键数值可精确输入")
+    coordinateHint:SetPoint("RIGHT", autoburnLeftPanel, "RIGHT", -4, 0)
 
     local function CreatePositionControl(axis, labelText, offsetY)
         local row = CreateFrame("Frame", nil, autoburnLeftPanel)
@@ -715,9 +712,7 @@ local function CreateNameplateDebuffPage(content)
     local secondPage = CreateFrame("Frame", nil, content)
     secondPage:SetAllPoints()
 
-    local secondPageTitle = secondPage:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-    secondPageTitle:SetPoint("TOPLEFT", 4, -4)
-    secondPageTitle:SetText("姓名版 Debuff 监测")
+    ns.CreateConfigPageHeader(secondPage, "姓名板 Debuff 监测", true)
 
     local nameplateLeftPanel = CreateFrame("Frame", nil, secondPage)
     nameplateLeftPanel:SetPoint("TOPLEFT", 0, -30)
@@ -737,8 +732,8 @@ local function CreateNameplateDebuffPage(content)
     end)
 
     local nameplateEnabledLabel = nameplateLeftPanel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    nameplateEnabledLabel:SetPoint("LEFT", nameplateEnabledCheckButton, "RIGHT", 4, 1)
-    nameplateEnabledLabel:SetText("开启")
+    nameplateEnabledLabel:SetPoint("LEFT", nameplateEnabledCheckButton, "RIGHT", 2, 0)
+    nameplateEnabledLabel:SetText("启用")
 
     local spellListLabel = nameplateLeftPanel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     spellListLabel:SetPoint("TOPLEFT", 4, -42)
@@ -981,9 +976,9 @@ local function CreateNameplateDebuffPage(content)
     RefreshNameplateDirectionText()
 
     local noBuffColorButton = CreateColorOption(nameplateRightPanel,
-        "无BUFF颜色", -70, nameplateDebuffSettings, "noBuffColor", ApplyNameplateDebuffColors)
+        "无 Buff 颜色", -70, nameplateDebuffSettings, "noBuffColor", ApplyNameplateDebuffColors)
     local hasBuffColorButton = CreateColorOption(nameplateRightPanel,
-        "有BUFF颜色", -102, nameplateDebuffSettings, "hasBuffColor", ApplyNameplateDebuffColors)
+        "有 Buff 颜色", -102, nameplateDebuffSettings, "hasBuffColor", ApplyNameplateDebuffColors)
 
     local perRowControl = CreateIntegerValueSlider(nameplateRightPanel,
         "每行方块数量", -138, 1, NAMEPLATE_DEBUFF_MAX_UNITS, function()
@@ -1007,19 +1002,15 @@ local function CreateNameplateDebuffPage(content)
 
     local nameplateUnlockButton = CreateFrame("Button", nil,
         nameplateRightPanel, "UIPanelButtonTemplate")
-    nameplateUnlockButton:SetSize(112, 24)
+    nameplateUnlockButton:SetSize(120, 24)
     nameplateUnlockButton:SetPoint("TOPLEFT", 0, -232)
     nameplateUnlockButton:SetScript("OnClick", function()
         NameplateDebuffs.TogglePositionLock()
     end)
 
-    local nameplateCoordinateHint = nameplateRightPanel:CreateFontString(nil,
-        "OVERLAY", "GameFontDisableSmall")
+    local nameplateCoordinateHint = ns.CreateConfigHint(nameplateRightPanel, "右键可输入")
     nameplateCoordinateHint:SetPoint("TOPLEFT", nameplateUnlockButton, "BOTTOMLEFT", 0, -4)
-    nameplateCoordinateHint:SetPoint("TOPRIGHT", nameplateRightPanel, "TOPRIGHT", -4, -260)
-    nameplateCoordinateHint:SetJustifyH("LEFT")
-    nameplateCoordinateHint:SetWordWrap(true)
-    nameplateCoordinateHint:SetText("右键数量、大小或坐标数值可精确输入")
+    nameplateCoordinateHint:SetPoint("RIGHT", nameplateRightPanel, "RIGHT", -4, 0)
 
     local function CreateNameplatePositionControl(axis, labelText, offsetY)
         local row = CreateFrame("Frame", nil, nameplateRightPanel)
@@ -1175,14 +1166,12 @@ local function CreateMarkerAssignmentPage(content)
     local thirdPage = CreateFrame("Frame", nil, content)
     thirdPage:SetAllPoints()
 
-    local thirdPageTitle = thirdPage:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-    thirdPageTitle:SetPoint("TOPLEFT", 4, -4)
-    thirdPageTitle:SetText("标记分配")
+    ns.CreateConfigPageHeader(thirdPage, "标记分配", true)
 
     local markerSettings = MarkerAssignment.GetSettings()
     local markerEnabledCheckButton = CreateFrame("CheckButton", nil, thirdPage,
         "UICheckButtonTemplate")
-    markerEnabledCheckButton:SetPoint("TOPLEFT", 0, -36)
+    markerEnabledCheckButton:SetPoint("TOPLEFT", 0, -30)
     markerEnabledCheckButton:SetChecked(markerSettings.enabled)
     markerEnabledCheckButton:SetScript("OnClick", function(self)
         MarkerAssignment.SetEnabled(self:GetChecked())
@@ -1190,12 +1179,13 @@ local function CreateMarkerAssignmentPage(content)
 
     local markerEnabledLabel = thirdPage:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     markerEnabledLabel:SetPoint("LEFT", markerEnabledCheckButton, "RIGHT", 2, 0)
-    markerEnabledLabel:SetText("开启")
+    markerEnabledLabel:SetText("启用")
 
     local markerHelpText = thirdPage:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     markerHelpText:SetPoint("TOPLEFT", 4, -76)
     markerHelpText:SetPoint("RIGHT", -4, 0)
     markerHelpText:SetJustifyH("LEFT")
+    markerHelpText:SetWordWrap(true)
     markerHelpText:SetText("点击图标可禁用或重新启用该标记。红色表示禁用，绿色表示当前分配。")
 
     local markerButtons = {}
@@ -1293,11 +1283,11 @@ local function CreateMarkerAssignmentPage(content)
     markerStatusText:SetJustifyH("LEFT")
     markerStatusText:SetJustifyV("TOP")
 
-    local markerMacroHelp = thirdPage:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local markerMacroHelp = ns.CreateConfigHint(thirdPage,
+        "RRC 会在战斗外创建或更新账号通用宏 RRC-TM；关闭功能后保留宏的最后内容。")
     markerMacroHelp:SetPoint("TOPLEFT", 4, -312)
     markerMacroHelp:SetPoint("TOPRIGHT", -4, -312)
     markerMacroHelp:SetJustifyH("LEFT")
-    markerMacroHelp:SetText("RRC 会在战斗外创建或更新账号通用宏 RRC-TM；关闭功能后保留宏的最后内容。")
 
     MarkerAssignment.SetControls({
         enabledCheckButton = markerEnabledCheckButton,
@@ -1320,13 +1310,11 @@ local function CreateBigWigsBarHiderPage(content)
     local fourthPage = CreateFrame("Frame", nil, content)
     fourthPage:SetAllPoints()
 
-    local fourthPageTitle = fourthPage:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-    fourthPageTitle:SetPoint("TOPLEFT", 4, -4)
-    fourthPageTitle:SetText("隐藏bigwigs计时条")
+    ns.CreateConfigPageHeader(fourthPage, "隐藏 BigWigs 计时条", false)
 
     local bigwigsBarHiderEnabledCheckButton = CreateFrame("CheckButton", nil, fourthPage,
         "UICheckButtonTemplate")
-    bigwigsBarHiderEnabledCheckButton:SetPoint("TOPLEFT", 0, -36)
+    bigwigsBarHiderEnabledCheckButton:SetPoint("TOPLEFT", 0, -30)
     bigwigsBarHiderEnabledCheckButton:SetScript("OnClick", function(self)
         BigWigsBarHider.SetEnabled(self:GetChecked())
     end)
@@ -1357,7 +1345,7 @@ local function CreateBigWigsBarHiderPage(content)
     end)
     local exbossLabel = fourthPage:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     exbossLabel:SetPoint("LEFT", exbossCheckButton, "RIGHT", 2, 0)
-    exbossLabel:SetText("团队副本中关闭EXBoss计时条")
+    exbossLabel:SetText("团队副本中关闭 EXBoss 计时条")
 
     BigWigsBarHider.SetControls(bigwigsBarHiderEnabledCheckButton,
         onlyInDungeonCheckButton, exbossCheckButton)
@@ -1376,12 +1364,10 @@ local function CreateMeetingStoneBlockerPage(content)
     local fifthPage = CreateFrame("Frame", nil, content)
     fifthPage:SetAllPoints()
 
-    local fifthPageTitle = fifthPage:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-    fifthPageTitle:SetPoint("TOPLEFT", 4, -4)
-    fifthPageTitle:SetText("集合石屏蔽")
+    ns.CreateConfigPageHeader(fifthPage, "集合石屏蔽", true)
 
     local outputButton = CreateFrame("Button", nil, fifthPage, "UIPanelButtonTemplate")
-    outputButton:SetSize(180, 28)
+    outputButton:SetSize(180, 24)
     outputButton:SetPoint("TOPLEFT", 4, -38)
     outputButton:SetText("读取当前列表并输出")
     outputButton:SetScript("OnClick", function()
@@ -1389,16 +1375,17 @@ local function CreateMeetingStoneBlockerPage(content)
     end)
 
     local importButton = CreateFrame("Button", nil, fifthPage, "UIPanelButtonTemplate")
-    importButton:SetSize(180, 28)
-    importButton:SetPoint("TOPLEFT", outputButton, "BOTTOMLEFT", 0, -14)
+    importButton:SetSize(180, 24)
+    importButton:SetPoint("TOPLEFT", outputButton, "BOTTOMLEFT", 0, -8)
     importButton:SetText("导入字符串")
     importButton:SetScript("OnClick", function()
         MeetingStoneBlocker.OpenImportWindow()
     end)
 
     local scriptHint = fifthPage:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    scriptHint:SetPoint("TOPLEFT", importButton, "BOTTOMLEFT", 0, -22)
+    scriptHint:SetPoint("TOPLEFT", importButton, "BOTTOMLEFT", 0, -8)
     scriptHint:SetJustifyH("LEFT")
+    scriptHint:SetWordWrap(true)
     scriptHint:SetText("打开魔兽目录外的 RRC 集合石助手（RRC_MS.exe），选择本批截图，识别后复制并导入字符串。")
 
     local statusLabel = fifthPage:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -1430,16 +1417,17 @@ local function CreateCooldownViewerSoundsPage(content)
     local CooldownViewerSounds = ns.CooldownViewerSounds
     local sixthPage = CreateFrame("Frame", nil, content)
     sixthPage:SetAllPoints()
+    ns.CreateConfigPageHeader(sixthPage, "自定义冷却管理器音效", false)
 
     local enabledCheckButton = CreateFrame("CheckButton", nil, sixthPage, "UICheckButtonTemplate")
-    enabledCheckButton:SetPoint("TOPLEFT", 0, -4)
+    enabledCheckButton:SetPoint("TOPLEFT", 0, -30)
     enabledCheckButton:SetScript("OnClick", function(self)
         CooldownViewerSounds.SetEnabled(self:GetChecked())
     end)
 
     local enabledLabel = sixthPage:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     enabledLabel:SetPoint("LEFT", enabledCheckButton, "RIGHT", 2, 0)
-    enabledLabel:SetText("开启")
+    enabledLabel:SetText("启用")
 
     return {
         page = sixthPage,
@@ -1454,9 +1442,10 @@ local function CreateCDMColorsPage(content)
     local settings = CDMColors.GetSettings()
     local page = CreateFrame("Frame", nil, content)
     page:SetAllPoints()
+    ns.CreateConfigPageHeader(page, "CDM 颜色管理", false)
 
     local enabledCheckButton = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
-    enabledCheckButton:SetPoint("TOPLEFT", 0, -4)
+    enabledCheckButton:SetPoint("TOPLEFT", 0, -30)
     enabledCheckButton:SetScript("OnClick", function(self)
         CDMColors.SetEnabled(self:GetChecked())
     end)
@@ -1465,19 +1454,19 @@ local function CreateCDMColorsPage(content)
     enabledLabel:SetText("启用")
 
     local buffCheckButton = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
-    buffCheckButton:SetPoint("TOPLEFT", 0, -42)
+    buffCheckButton:SetPoint("TOPLEFT", 0, -74)
     buffCheckButton:SetScript("OnClick", function(self)
         CDMColors.SetBuffHighlight(self:GetChecked())
     end)
     local buffLabel = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     buffLabel:SetPoint("LEFT", buffCheckButton, "RIGHT", 2, 0)
-    buffLabel:SetText("Buff激活时高亮")
+    buffLabel:SetText("Buff 激活时高亮")
 
     local glowLabel = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    glowLabel:SetPoint("TOPLEFT", 4, -92)
+    glowLabel:SetPoint("TOPLEFT", 4, -124)
     glowLabel:SetText("发光类型")
     local dropdown = CreateFrame("DropdownButton", nil, page, "WowStyle1DropdownTemplate")
-    dropdown:SetPoint("TOPLEFT", 106, -82)
+    dropdown:SetPoint("TOPLEFT", 106, -114)
     dropdown:SetWidth(200)
     local function RefreshGlowText()
         for _, option in ipairs(CDMColors.GetGlowTypes()) do
@@ -1504,23 +1493,23 @@ local function CreateCDMColorsPage(content)
     end)
 
     local reverseCheckButton = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
-    reverseCheckButton:SetPoint("TOPLEFT", 0, -130)
+    reverseCheckButton:SetPoint("TOPLEFT", 0, -162)
     reverseCheckButton:SetScript("OnClick", function(self)
         CDMColors.SetReverseBuffSwipe(self:GetChecked())
     end)
     local reverseLabel = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     reverseLabel:SetPoint("LEFT", reverseCheckButton, "RIGHT", 2, 0)
-    reverseLabel:SetText("反转技能区Buff状态遮罩进度")
+    reverseLabel:SetText("反转技能区 Buff 状态遮罩进度")
 
     local colorCheckButton = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
-    colorCheckButton:SetPoint("TOPLEFT", 0, -168)
+    colorCheckButton:SetPoint("TOPLEFT", 0, -200)
     colorCheckButton:SetScript("OnClick", function(self)
         CDMColors.SetOverrideBuffColor(self:GetChecked())
     end)
     local colorLabel = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     colorLabel:SetPoint("LEFT", colorCheckButton, "RIGHT", 2, 0)
-    colorLabel:SetText("覆盖技能Buff状态遮罩颜色")
-    local buffColorButton = CreateColorOption(page, "Buff遮罩颜色", -212,
+    colorLabel:SetText("覆盖技能 Buff 状态遮罩颜色")
+    local buffColorButton = CreateColorOption(page, "Buff 遮罩颜色", -244,
         settings, "buffSwipeColor", CDMColors.Refresh)
 
     return {
@@ -1542,12 +1531,10 @@ local function CreateAutoInvitePage(content)
     local page = CreateFrame("Frame", nil, content)
     page:SetAllPoints()
 
-    local title = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-    title:SetPoint("TOPLEFT", 4, -4)
-    title:SetText("自动邀请")
+    ns.CreateConfigPageHeader(page, "自动邀请", false)
 
     local enabledCheckButton = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
-    enabledCheckButton:SetPoint("TOPLEFT", 0, -34)
+    enabledCheckButton:SetPoint("TOPLEFT", 0, -30)
     enabledCheckButton:SetScript("OnClick", function(self)
         AutoInvite.SetEnabled(self:GetChecked())
     end)
@@ -1608,12 +1595,9 @@ local function CreateAutoInvitePage(content)
     exportButton:SetSize(120, 24)
     exportButton:SetPoint("TOPLEFT", addButton, "BOTTOMLEFT", 0, -8)
     exportButton:SetText("导出密语")
-    local exportHint = page:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local exportHint = ns.CreateConfigHint(page, "点击导出密语以快捷复制匹配首个字符串的密语。")
     exportHint:SetPoint("TOPLEFT", exportButton, "BOTTOMLEFT", 0, -8)
     exportHint:SetPoint("RIGHT", page, "RIGHT", -4, 0)
-    exportHint:SetJustifyH("LEFT")
-    exportHint:SetWordWrap(true)
-    exportHint:SetText("点击导出密语以快捷复制匹配首个字符串的密语")
 
     exportOutput = CreateFrame("EditBox", nil, page, "InputBoxTemplate")
     exportOutput:SetPoint("TOPLEFT", exportHint, "BOTTOMLEFT", 6, -10)
@@ -1736,9 +1720,10 @@ local function CreatePartyInterruptMonitorPage(content)
     local size = PartyInterruptMonitor.SIZE
     local seventhPage = CreateFrame("Frame", nil, content)
     seventhPage:SetAllPoints()
+    ns.CreateConfigPageHeader(seventhPage, "队友打断监视", false)
 
     local leftPanel = CreateFrame("Frame", nil, seventhPage)
-    leftPanel:SetPoint("TOPLEFT")
+    leftPanel:SetPoint("TOPLEFT", 0, -30)
     leftPanel:SetPoint("BOTTOMLEFT")
     leftPanel:SetWidth(210)
     local rightPanel = CreateFrame("Frame", nil, seventhPage)
@@ -1758,14 +1743,14 @@ local function CreatePartyInterruptMonitorPage(content)
     end
 
     local enabledCheckButton = CreateFrame("CheckButton", nil, leftPanel, "UICheckButtonTemplate")
-    enabledCheckButton:SetPoint("TOPLEFT", 0, -4)
+    enabledCheckButton:SetPoint("TOPLEFT", 0, 0)
     enabledCheckButton:SetScript("OnClick", function(self)
         PartyInterruptMonitor.SetEnabled(not not self:GetChecked())
         RefreshPositionControls()
     end)
     local enabledLabel = leftPanel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     enabledLabel:SetPoint("LEFT", enabledCheckButton, "RIGHT", 2, 0)
-    enabledLabel:SetText("开启")
+    enabledLabel:SetText("启用")
 
     local showRealmCheckButton = CreateFrame("CheckButton", nil, leftPanel, "UICheckButtonTemplate")
     showRealmCheckButton:SetPoint("TOPLEFT", 0, -44)
@@ -1842,6 +1827,10 @@ local function CreatePartyInterruptMonitorPage(content)
     end
     AddPositionControl("x", "X", -182, minX, maxX)
     AddPositionControl("y", "Y", -238, minY, maxY)
+
+    local coordinateHint = ns.CreateConfigHint(leftPanel, "右键可输入")
+    coordinateHint:SetPoint("TOPLEFT", 4, -288)
+    coordinateHint:SetPoint("RIGHT", leftPanel, "RIGHT", -4, 0)
 
     local function CloseEditors()
         for _, control in ipairs(controls) do control:CloseEditor(true) end
@@ -1989,16 +1978,16 @@ local function CreateConfigFrame()
     end
 
     local categoryNames = {
-        "1. DK沸点监测",
-        "2. 姓名版 Debuff 监测",
-        "3.标记分配",
-        "4.隐藏bigwigs计时条",
-        "5.集合石屏蔽",
-        "6.自定义冷却管理器音效",
-        "7.队友打断监视",
-        "8.自动邀请",
-        "9.CDM颜色管理",
-        "10.Bigwigs额外技能提示",
+        "1. DK 沸点监测",
+        "2. 姓名板 Debuff 监测",
+        "3. 标记分配",
+        "4. 隐藏 BigWigs 计时条",
+        "5. 集合石屏蔽",
+        "6. 自定义冷却管理器音效",
+        "7. 队友打断监视",
+        "8. 自动邀请",
+        "9. CDM 颜色管理",
+        "10. BigWigs 额外技能提示",
     }
 
     for index, categoryName in ipairs(categoryNames) do
