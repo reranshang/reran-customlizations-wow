@@ -76,6 +76,11 @@ local scopes = {
             bigwigsExtraAlerts = {
                 enabled = "boolean", rules = Map("index", alertRule), order = Map("index", "spell", true),
             },
+            lockedExperienceDungeon = {
+                enabled = "boolean", isTwink = "boolean", isLeader = "boolean",
+                twinkName = "string", leaderName = "string", autoConfirmRole = "boolean", role = "string",
+                menuShown = "boolean", dungeonID = "number", x = "number", y = "number",
+            },
         },
         localFields = { meetingStoneBlocker = { "snapshot" } },
     },

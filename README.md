@@ -1,6 +1,6 @@
 本项目（**ReRan's Customlizations - aka - RRC**）是作者作为个人魔兽世界玩家，根据自身对插件功能的理解和需求而开发的一款自定义插件，旨在添加一些简单的功能到游戏中。
 
-## 当前功能（2026年12月1日）:
+## 当前功能（2026年12月5日）:
 
 1. **DK自动血沸监视**：监视沸点触发，并使用一个计时条提醒是否有沸点血沸即将来临。
 
@@ -22,6 +22,15 @@
 
 10. **Bigwigs额外技能提示**：当 bigwigs 提示某个技能时，您可以让它在几秒后再提醒一次。启用后点击“添加”，填写信息名、技能ID和延迟时间，再按需勾选计时条、醒目信息（或普通信息）、音效和倒数。延迟支持小数，填0则立即提醒。本设置为角色独立。
 
+11. **锁经验副本助手**：默认关闭，仅复制 Long 的方法B流程，不包含方法A、NPC锁经验、统计、交易、复活或重置功能。启用、身份、角色 ID、职责及排队菜单设置均为角色独立。尚未进行游戏机制验证；游戏内测试时请停用 Long，避免两套逻辑同时工作。
+
+    使用步骤：
+    - 在 `/rrc` 中启用本功能，队长勾选“本角色是队长”并填写傲天角色 ID；傲天勾选“本角色是傲天”并填写队长角色 ID。支持 `角色名-服务器`，回车或失焦保存，Esc 恢复。两种身份互斥，也允许都不选；傲天仅自动接受指定队长的邀请。
+    - 按每个角色的需要独立开启“自动确认职责”，并配置坦克、治疗或输出中的单一职责；职责设置不依赖身份。
+    - 点击“显示排队菜单”打开浮动菜单，右键拖动调整位置。菜单提供“排本”“取消排队”“传送”“退出副本队伍”，可动态选择当前可用的时光、随机或节日副本；可在配置页隐藏菜单。
+    - 队长排本时若傲天仍在队伍中，先将其移除，再次点击“排本”。按方法B先入队后邀请傲天，而不是带着傲天一起排队。
+    - 傲天等待其他人确认，再等2秒后手动进入副本，并退出 HOME 队伍，保留 INSTANCE 副本队伍。结束后，队长和傲天都使用“退出副本队伍”离开副本队伍。
+
     
 
 ---
@@ -29,7 +38,7 @@
 在游戏中，您可以通过`/rrc`来显示配置面板。设置按以下范围保存：
 
 - **账号通用**：功能4（隐藏bigwigs计时）、6（自定义冷却管理器音效）、7（队友打断监视）、8（自动邀请）、9（CDM颜色管理）。同一账号下的角色共用这些功能的 RRC 设置。
-- **角色独立**：功能1（DK自动血沸监视）、2（姓名板Debuff监测）、3（标记分配）、5（集合石屏蔽）、10（Bigwigs额外技能提示）。
+- **角色独立**：功能1（DK自动血沸监视）、2（姓名板Debuff监测）、3（标记分配）、5（集合石屏蔽）、10（Bigwigs额外技能提示）、11（锁经验副本助手）。
 - 功能3的设置按角色保存，但新建的 `RRC-TM` 宏为**账号通用宏**；宏的保存范围不等于该功能设置的保存范围。
 - 功能6、9的账号共享范围仅指 RRC 自身设置，不会改变暴雪 CDM 或 vFlow 的布局、技能列表和提醒配置的保存范围。
 
@@ -55,7 +64,7 @@
 
 This project (**ReRan's Customlizations - aka - RRC**) is a custom addon developed by the author as an individual World of Warcraft player, based on their own understanding of and needs for addon functionality, with the aim of adding some simple features to the game.
 
-## Current features (December 1, 2026):
+## Current features (December 5, 2026):
 
 1. **DK automatic Blood Boil monitoring**: Monitors Boiling Point procs and uses a timer bar to indicate whether a Boiling Point Blood Boil is coming up.
 2. **Nameplate debuff monitoring**: Uses information obtained from nameplates to display how many enemy units are currently affected by the debuffs you are monitoring (such as DoTs).
@@ -67,13 +76,21 @@ This project (**ReRan's Customlizations - aka - RRC**) is a custom addon develop
 8. **Automatic invitations**: When a player sends your custom string in a selected channel, you automatically invite that character to your party or raid. Settings are account-wide.
 9. **CDM color management**: Supports native CDM Essential/Utility abilities and vFlow ability groups, with independently enabled buff highlighting, cooldown swipe reversal, and color override options. Highlighting uses a proc glow by default, making the corresponding buff indicators in your cooldown viewers look more like the native buff procs in the top-right corner. Settings are account-wide.
 10. **Extra BigWigs ability alerts**: When bigwigs announces an ability, you can have it remind you again a few seconds later. Enable this feature, click “Add,” and enter a message name, spell ID, and delay. Choose a timer bar, an emphasized (or normal) message, a sound, and/or a countdown.  Delays can include decimals; 0 means an immediate alert. Settings are saved per character.
+11. **Locked-experience dungeon assistant**: Disabled by default. Copies only Long's Method B workflow; Method A, NPC experience locking, statistics, trading, resurrection, and resets are not included. Enablement, identity, character IDs, role, and queue-menu settings are all saved per character. Game mechanics have not been validated; disable Long during in-game testing to avoid running both implementations at once.
+
+    How to use:
+    - Enable the feature in `/rrc`. The leader selects “本角色是队长” and enters the twink's character ID; the twink selects “本角色是傲天” and enters the leader's character ID. IDs support `Character-Realm`; Enter or losing focus saves, and Esc restores the saved value. The two identities are mutually exclusive, but selecting neither is allowed. The twink automatically accepts invitations only from the specified leader.
+    - Independently enable automatic role confirmation for each character as needed, and select exactly one role: tank, healer, or damage. This setting does not depend on identity.
+    - Click “显示排队菜单” to show the floating menu; right-drag it to reposition. It provides queue, cancel queue, teleport, and leave instance-group buttons, with dynamic selection of currently available Timewalking, random, or holiday dungeons. The configuration page can also hide the menu.
+    - If the twink is still in the party when the leader clicks queue, remove the twink first, then click queue again. Follow Method B: enter the dungeon queue first, then invite the twink, rather than queuing with the twink already in the party.
+    - The twink waits for everyone else to confirm, waits another 2 seconds, then manually enters the dungeon and leaves the HOME party while retaining the INSTANCE group. At the end, both the leader and the twink use the leave instance-group button to leave the dungeon group.
 
 ---
 
  Use `/rrc` in-game to open the configuration panel. Settings are saved with the following scopes:
 
 - **Account-wide**: Features 4 (Hide bigwigs timers), 6 (Custom Cooldown Manager sounds), 7 (Teammate interrupt monitoring), 8 (Automatic invitations), and 9 (CDM color management). Characters on the same account share these RRC settings.
-- **Per-character**: Features 1 (DK automatic Blood Boil monitoring), 2 (Nameplate debuff monitoring), 3 (Marker assignment), 5 (Meeting Stone blocking), and 10 (Extra BigWigs ability alerts).
+- **Per-character**: Features 1 (DK automatic Blood Boil monitoring), 2 (Nameplate debuff monitoring), 3 (Marker assignment), 5 (Meeting Stone blocking), 10 (Extra BigWigs ability alerts), and 11 (Locked-experience dungeon assistant).
 - Feature 3 saves its settings per character, but newly created `RRC-TM` macros are **account-wide macros**. Macro scope and feature settings scope are separate.
 - Account-wide sharing for features 6 and 9 applies only to RRC's own settings; it does not change how Blizzard CDM or vFlow saves layouts, tracked spell lists, or alert configurations.
 

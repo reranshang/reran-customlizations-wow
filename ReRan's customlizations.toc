@@ -21,5 +21,7 @@ Modules/PartyInterruptMonitor.lua
 Modules/AutoInvite.lua
 Modules/CDMColors.lua
 Modules/BigWigsExtraAlerts.lua
+Modules/LockedExperienceDungeon.lua
+Modules/LockedExperienceDungeonUI.lua
 Modules/ConfigManagement.lua
 Config.lua

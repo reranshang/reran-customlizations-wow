@@ -74,6 +74,7 @@ local function InitializeDatabase()
     ns.AutoInvite.InitializeSettings(ReRansCustomlizationsAccountDB)
     ns.CDMColors.InitializeSettings(ReRansCustomlizationsAccountDB)
     ns.BigWigsExtraAlerts.InitializeSettings(ReRansCustomlizationsDB)
+    ns.LockedExperienceDungeon.InitializeSettings(ReRansCustomlizationsDB)
     -- 清理已移除的 CDM 图标颜色设置
     ReRansCustomlizationsAccountDB.cooldownViewerIconColors = nil
     ReRansCustomlizationsDB.cooldownViewerIconColors = nil
@@ -1953,6 +1954,7 @@ local function CreateConfigFrame()
         CreateAutoInvitePage(content),
         CreateCDMColorsPage(content),
         ns.BigWigsExtraAlerts.CreatePage(content),
+        ns.LockedExperienceDungeon.CreatePage(content),
     }
     local managementPageIndex = #pages + 1
     pages[managementPageIndex] = ns.ConfigManagement.CreatePage(content)
@@ -2072,6 +2074,7 @@ local function CreateConfigFrame()
         "8. 自动邀请",
         "9. CDM 颜色管理",
         "10. BigWigs 额外技能提示",
+        "11. 锁经验副本助手",
     }
 
     table.insert(categoryNames, "配置管理")
@@ -2181,12 +2184,14 @@ bootFrame:SetScript("OnEvent", function(self, event, ...)
         ns.AutoInvite.Initialize()
         ns.CDMColors.Initialize()
         ns.BigWigsExtraAlerts.Initialize()
+        ns.LockedExperienceDungeon.Initialize()
     elseif event == "DISPLAY_SIZE_CHANGED" or event == "UI_SCALE_CHANGED" then
         if not ns.IsForever then
             ns.Autoburn.OnDisplayChanged()
         end
         ns.NameplateDebuffs.OnDisplayChanged()
         ns.PartyInterruptMonitor.OnDisplayChanged()
+        ns.LockedExperienceDungeon.OnDisplayChanged()
     end
 end)
 
